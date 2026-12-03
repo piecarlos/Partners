@@ -129,7 +129,10 @@ function render() {
   const method = inspection?.method ? words[inspection.method] : '';
   const message = words[issue ?? inspection?.reason] ?? (phase === 'done' ? (translated ? words.translated : words.doneDetail) : '');
   document.documentElement.lang = language;
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = words[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const label = words[node.dataset.text];
+    if (typeof label === 'string') node.textContent = label;
+  }
   for (const node of document.querySelectorAll('[data-aria]')) node.setAttribute('aria-label', words[node.dataset.aria]);
   for (const button of document.querySelectorAll('[data-lang]')) button.setAttribute('aria-pressed', String(button.dataset.lang === language));
   el('result').hidden = phase === 'idle';
@@ -199,7 +202,7 @@ function select(files) {
   phase = 'busy';
   update();
   try {
-    worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+    worker = new Worker(new URL('./worker.js?v=2', import.meta.url), { type: 'module' });
     worker.onerror = () => {
       const checking = phase === 'busy';
       inspection = undefined;
