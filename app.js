@@ -2,6 +2,16 @@ const copy = {
   en: {
     language: 'Language',
     patchName: 'Auto-Clean',
+    translation: 'Optional Brazilian Portuguese translation',
+    translationHelp: 'Use the SBraz Gamer 1.0.1.c (EUR) .xdelta file. Set the DS language to Spanish to play in Portuguese.',
+    translationChoose: 'Choose .xdelta',
+    translationClear: 'Remove',
+    translationApply: 'Apply PT-BR + Auto-Clean',
+    translationBase: 'This ROM is not the expected base for the translation.',
+    referenceRom: 'Use Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It).nds, game code ARMP. CRC32: 3184FBC4 (clean) or 320CBE45 (with Auto-Clean).',
+    translationFormat: 'Choose the SBraz Gamer .xdelta file, up to 1 MiB.',
+    translationError: 'The patch did not produce the verified SBraz Gamer translation. Check the .xdelta file and try again.',
+    translated: 'Your PT-BR + Auto-Clean ROM is ready. Set the DS language to Spanish to play in Portuguese.',
     lede: 'Clear the drawing at Star Shrine automatically and continue the scene without using the stylus.',
     console: 'Patch your ROM',
     compatibility: 'European release and compatible PT-BR translations',
@@ -41,6 +51,16 @@ const copy = {
   'pt-BR': {
     language: 'Idioma',
     patchName: 'Limpeza automática',
+    translation: 'Tradução PT-BR opcional',
+    translationHelp: 'Use o arquivo .xdelta do SBraz Gamer 1.0.1.c (EUR). Para jogar em português, selecione Espanhol no idioma do Nintendo DS.',
+    translationChoose: 'Escolher .xdelta',
+    translationClear: 'Remover',
+    translationApply: 'Aplicar PT-BR + Auto-Clean',
+    translationBase: 'Esta ROM não é a base esperada para a tradução.',
+    referenceRom: 'Use Mario & Luigi - Partners in Time (Europe) (En,Fr,De,Es,It).nds, código ARMP. CRC32: 3184FBC4 (limpa) ou 320CBE45 (com Auto-Clean).',
+    translationFormat: 'Selecione o arquivo .xdelta do SBraz Gamer, de até 1 MiB.',
+    translationError: 'O patch não gerou a tradução verificada do SBraz Gamer. Confira o arquivo .xdelta e tente novamente.',
+    translated: 'Sua ROM com PT-BR e Auto-Clean está pronta. Para jogar em português, selecione Espanhol no idioma do Nintendo DS.',
     lede: 'Limpe automaticamente o desenho no Star Shrine e continue a cena sem precisar da caneta.',
     console: 'Aplique o patch à sua ROM',
     compatibility: 'Versão europeia e traduções PT-BR compatíveis',
@@ -84,6 +104,7 @@ const dropzone = el('dropzone');
 const fileInput = el('file');
 const transform = el('transform');
 const download = el('download');
+const translationInput = el('translation-file');
 let language = 'en';
 let file;
 let worker;
@@ -94,14 +115,19 @@ let outputUrl;
 let phase = 'idle';
 let issue;
 let dragDepth = 0;
+let translationFile;
+let translationIssue;
+let translationEligible = false;
+let translated = false;
 
 function render() {
   const words = copy[language];
   const operation = inspection?.state === 'patched' ? 'revert' : 'apply';
   const editable = inspection && ['original', 'patched'].includes(inspection.state);
+  const translationWarning = translationIssue ?? (translationFile && inputHashes && !translationEligible ? 'translationBase' : undefined);
   const status = phase === 'checked' ? inspection.state : phase;
   const method = inspection?.method ? words[inspection.method] : '';
-  const message = words[issue ?? inspection?.reason] ?? (phase === 'done' ? words.doneDetail : '');
+  const message = words[issue ?? inspection?.reason] ?? (phase === 'done' ? (translated ? words.translated : words.doneDetail) : '');
   document.documentElement.lang = language;
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = words[node.dataset.text];
   for (const node of document.querySelectorAll('[data-aria]')) node.setAttribute('aria-label', words[node.dataset.aria]);
@@ -110,7 +136,8 @@ function render() {
   el('file-name').textContent = file?.name ?? '';
   el('status').textContent = words[status] ?? '';
   el('status').dataset.state = status === 'processing' ? 'busy' : status;
-  el('detail').textContent = [message, method].filter(Boolean).join(' ');
+  const reference = status === 'incompatible' && translationWarning !== 'translationBase' ? words.referenceRom : '';
+  el('detail').textContent = [message, method, reference].filter(Boolean).join(' ');
   el('detail').hidden = !message && !method;
   el('warning').hidden = !inspection?.warning;
   el('warning').textContent = words.variant;
@@ -125,8 +152,16 @@ function render() {
   el('out-sha').textContent = outputHashes?.sha1 ?? '';
   el('actions').hidden = !editable;
   transform.hidden = phase === 'done';
-  transform.disabled = phase === 'processing';
-  transform.textContent = words[operation];
+  transform.disabled = phase === 'processing' || Boolean(translationWarning);
+  el('translation-choose').disabled = phase === 'processing';
+  el('translation-clear').disabled = phase === 'processing';
+  el('translation-clear').hidden = !translationFile;
+  el('translation-name').textContent = translationFile?.name ?? '';
+  el('translation-warning').textContent = translationWarning === 'translationBase'
+    ? [words.translationBase, words.referenceRom].join(' ')
+    : words[translationWarning] ?? '';
+  el('translation-warning').hidden = !translationWarning;
+  transform.textContent = translationFile ? words.translationApply : words[operation];
   download.hidden = !outputUrl;
 }
 
@@ -139,6 +174,7 @@ function releaseOutput() {
   if (outputUrl) URL.revokeObjectURL(outputUrl);
   outputUrl = undefined;
   outputHashes = undefined;
+  translated = false;
   download.removeAttribute('href');
 }
 
@@ -154,6 +190,7 @@ function select(files) {
   releaseOutput();
   inspection = undefined;
   inputHashes = undefined;
+  translationEligible = false;
   issue = undefined;
   file = files.length === 1 ? files[0] : undefined;
   if (!file) return fail('multiple');
@@ -173,15 +210,18 @@ function select(files) {
       if (data.inspection) {
         inspection = data.inspection;
         inputHashes = data.hashes;
+        translationEligible = data.translationEligible;
         phase = 'checked';
         update();
         return;
       }
-      const suffix = inspection.state === 'patched' ? '_restored' : '_autoclean';
+      translated = data.translated;
+      const suffix = translated ? '_ptbr_autoclean' : inspection.state === 'patched' ? '_restored' : '_autoclean';
       outputUrl = URL.createObjectURL(new Blob([data.output], { type: 'application/octet-stream' }));
       outputHashes = data.hashes;
       download.href = outputUrl;
-      download.download = file.name.replace(/\.nds$/i, '') + suffix + '.nds';
+      const name = file.name.replace(/\.nds$/i, '');
+      download.download = (translated ? name.replace(/_autoclean$/i, '') : name) + suffix + '.nds';
       phase = 'done';
       update();
       download.focus();
@@ -235,11 +275,33 @@ dropzone.addEventListener('drop', (event) => {
   select(event.dataTransfer.files);
 });
 
+function chooseTranslation(file) {
+  releaseOutput();
+  translationIssue = file && (!/\.xdelta$/i.test(file.name) || file.size > 1024 * 1024)
+    ? 'translationFormat'
+    : undefined;
+  translationFile = file;
+  if (inspection && phase !== 'busy') {
+    phase = 'checked';
+    issue = undefined;
+  }
+  update();
+}
+
+el('translation-choose').addEventListener('click', () => translationInput.click());
+translationInput.addEventListener('change', () => {
+  if (translationInput.files.length) chooseTranslation(translationInput.files[0]);
+  translationInput.value = '';
+});
+el('translation-clear').addEventListener('click', () => {
+  chooseTranslation(undefined);
+  el('translation-choose').focus();
+});
 transform.addEventListener('click', () => {
   phase = 'processing';
   issue = undefined;
   update();
-  worker.postMessage({ operation: inspection.state === 'patched' ? 'revert' : 'apply' });
+  worker.postMessage({ operation: inspection.state === 'patched' ? 'revert' : 'apply', translation: translationFile });
 });
 
 render();

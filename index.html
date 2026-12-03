@@ -47,6 +47,17 @@
           <span data-text="drop">or drop it here</span>
         </div>
 
+        <details class="translation" id="translation">
+          <summary data-text="translation">Optional Brazilian Portuguese translation</summary>
+          <p id="translation-help" class="muted" data-text="translationHelp">Use the SBraz Gamer 1.0.1.c (EUR) .xdelta file. Set the DS language to Spanish to play in Portuguese.</p>
+          <div class="translation-controls">
+            <input type="file" id="translation-file" accept=".xdelta" aria-describedby="translation-help" hidden>
+            <button type="button" id="translation-choose" data-text="translationChoose">Choose .xdelta</button>
+            <span id="translation-name"></span>
+            <button type="button" id="translation-clear" data-text="translationClear" hidden>Remove</button>
+          </div>
+          <p class="message warning" id="translation-warning" role="status" hidden></p>
+        </details>
         <div class="result" id="result" hidden>
           <div class="result-head">
             <div class="file-name" id="file-name"></div>

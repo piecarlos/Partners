@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { DEFAULT_PATCH, PATCHES, crc32, hashRom, inspectRom, sha1, transformRom } from '../patcher.js';
 
+import { translateRom } from '../translation.js';
+
 const { blocks } = PATCHES[DEFAULT_PATCH];
 const encoder = new TextEncoder();
 
@@ -100,15 +102,22 @@ const targets = {
 };
 
 const args = process.argv.slice(2);
+let eur;
+let translationPath;
 for (let i = 0; i < args.length; i += 2) {
   const kind = args[i];
   const path = args[i + 1];
+  if (kind === '--translation' && path) {
+    translationPath = path;
+    continue;
+  }
   if (!Object.hasOwn(targets, kind) || !path) {
-    throw new Error('Usage: node tests/verify.mjs [--eur <rom.nds>] [--pt-br <rom.nds>]');
+    throw new Error('Usage: node tests/verify.mjs [--eur <rom.nds>] [--pt-br <rom.nds>] [--translation <patch.xdelta>]');
   }
   const input = new Uint8Array(await readFile(path));
   const before = await hashRom(input);
   assert.deepEqual(before, targets[kind].input);
+  if (kind === '--eur') eur = input;
   const check = inspectRom(input);
   assert.equal(check.state, 'original');
   const output = transformRom(input, 'apply');
@@ -120,4 +129,16 @@ for (let i = 0; i < args.length; i += 2) {
   assert.ok(restored.every((byte, index) => byte === input[index]), 'Round trip must restore every byte');
   assert.deepEqual(await hashRom(restored), before);
   console.log(kind + ': ' + before.crc32 + ' / ' + before.sha1 + ' -> ' + after.crc32 + ' / ' + after.sha1 + ' -> restored byte for byte');
+}
+
+if (translationPath) {
+  assert.ok(eur, '--translation requires --eur');
+  const patch = await readFile(translationPath);
+  const verifiedSource = targets['--eur'].input.sha1;
+  const translated = await translateRom(eur, patch, verifiedSource);
+  assert.deepEqual(await hashRom(translated), targets['--pt-br'].input);
+  assert.deepEqual(await hashRom(transformRom(translated, 'apply')), targets['--pt-br'].output);
+  await assert.rejects(translateRom(eur, patch.subarray(0, patch.length - 1), verifiedSource));
+  await assert.rejects(translateRom(eur, patch, targets['--pt-br'].input.sha1));
+  console.log('SBraz Gamer translation: source verified, combined output matches, truncated patch and wrong source rejected.');
 }

@@ -103,3 +103,12 @@ footer a:hover { color: var(--lime); }
   .console-heading { align-items: start; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+
+.translation { margin-top: 1rem; padding: .8rem .95rem; border: 1px solid var(--line); border-radius: .75rem; }
+.translation summary { cursor: pointer; color: var(--ice); font-weight: 670; }
+.translation[open] summary { margin-bottom: .65rem; }
+.translation-controls { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin-top: .6rem; }
+.translation-controls button { min-height: 2.5rem; padding: .35rem .65rem; border: 1px solid #535e77; border-radius: .5rem; background: #262d3d; color: var(--ink); }
+.translation-controls button:hover { background: #353f54; }
+.translation-controls button:disabled { opacity: .55; cursor: progress; }
+#translation-name { min-width: 0; overflow-wrap: anywhere; font-size: .88rem; }
