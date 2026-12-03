@@ -19,7 +19,7 @@ The patcher runs in memory on your device. **No ROM is uploaded or provided.**
 ### Optional Brazilian Portuguese translation
 
 1. Choose the verified European ROM, clean or already patched with this site’s Auto-Clean.
-2. Open **Optional Brazilian Portuguese translation** and select your copy of the **SBraz Gamer 1.0.1.c (EUR)** .xdelta file.
+2. Under **Optional PT-BR translation**, select **Choose PT-BR patch (.xdelta)** and pick your copy of the **SBraz Gamer 1.0.1.c (EUR)** .xdelta file.
 3. Select **Apply PT-BR + Auto-Clean**. The result ends in _ptbr_autoclean.nds. Set the Nintendo DS language to **Spanish** to play in Portuguese.
 
 The site uses your local copy of the translation patch. It checks the European base and verifies the translated output before applying Auto-Clean. On a ROM with both patches, **Revert patch** removes Auto-Clean and preserves PT-BR.
@@ -46,6 +46,6 @@ node tests/verify.mjs --eur "europe.nds" --pt-br "pt-br.nds"
 
 ## Português (Brasil)
 
-Selecione **PT-BR** no topo do site. O patch limpa o desenho do Toadbert automaticamente no Star Shrine e deixa a cena seguir pelo fluxo normal do jogo. Funciona na edição europeia e foi validado na tradução PT-BR do SBraz Gamer 1.0.1.c. Selecione a sua ROM e use **Aplicar patch**. Para desfazer a alteração, abra o arquivo patcheado e use **Reverter patch**. Para combinar a tradução com a limpeza, abra **Tradução PT-BR opcional**, escolha a sua cópia do .xdelta do SBraz Gamer 1.0.1.c (EUR) e selecione **Aplicar PT-BR + Auto-Clean**. No emulador, configure o idioma do Nintendo DS como **Espanhol**. Nenhuma ROM é fornecida.
+Selecione **PT-BR** no topo do site. O patch limpa o desenho do Toadbert automaticamente no Star Shrine e deixa a cena seguir pelo fluxo normal do jogo. Funciona na edição europeia e foi validado na tradução PT-BR do SBraz Gamer 1.0.1.c. Selecione a sua ROM e use **Aplicar patch**. Para desfazer a alteração, abra o arquivo patcheado e use **Reverter patch**. Para combinar a tradução com a limpeza, clique em **Escolher patch PT-BR (.xdelta)** abaixo do seletor de ROM e escolha a sua cópia do .xdelta do SBraz Gamer 1.0.1.c (EUR) e selecione **Aplicar PT-BR + Auto-Clean**. No emulador, configure o idioma do Nintendo DS como **Espanhol**. Nenhuma ROM é fornecida.
 
 The patcher code is [MIT-licensed](LICENSE). This is an independent fan utility.
