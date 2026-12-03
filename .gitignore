@@ -1,0 +1,10 @@
+*.nds
+*.bin
+*.sav
+*.xdelta
+*.bps
+*.ips
+tmp/
+work/
+logs/
+.env*

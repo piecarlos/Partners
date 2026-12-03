@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Apply or undo the Toadbert’s Drawing Auto-Clean patch for Mario & Luigi: Partners in Time in your browser.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Partners · Toadbert’s Drawing Auto-Clean</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <header class="masthead">
+      <a class="brand" href="./" aria-label="Partners">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i></span>
+        Partners
+      </a>
+      <div class="languages" role="group" aria-label="Language" data-aria="language">
+        <button type="button" data-lang="en" lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="pt-BR" lang="pt-BR" aria-pressed="false">PT-BR</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="intro" aria-labelledby="headline">
+        <div class="orbit" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        <p class="game">Mario &amp; Luigi <span aria-hidden="true">/</span> Partners in Time</p>
+        <h1 id="headline">Toadbert’s Drawing <em data-text="patchName">Auto-Clean</em></h1>
+        <p class="lede" data-text="lede">Clear the drawing at Star Shrine automatically and continue the scene without using the stylus.</p>
+      </section>
+
+      <section class="console" aria-labelledby="console-title">
+        <div class="console-heading">
+          <div>
+            <h2 id="console-title" data-text="console">Patch your ROM</h2>
+            <p class="muted" data-text="compatibility">European release and compatible PT-BR translations</p>
+          </div>
+          <span class="local"><i aria-hidden="true"></i><span data-text="local">Runs locally</span></span>
+        </div>
+
+        <div class="dropzone" id="dropzone">
+          <span class="drop-icon" aria-hidden="true"></span>
+          <button type="button" id="choose" data-text="choose">Choose a .nds file</button>
+          <input id="file" type="file" accept=".nds" hidden>
+          <span data-text="drop">or drop it here</span>
+        </div>
+
+        <div class="result" id="result" hidden>
+          <div class="result-head">
+            <div class="file-name" id="file-name"></div>
+            <span class="status" id="status" data-state="idle"></span>
+          </div>
+          <p class="message" id="detail"></p>
+          <p class="message warning" id="warning" hidden></p>
+          <dl class="rom-meta" id="rom-meta" hidden>
+            <div><dt data-text="gameCode">Game code</dt><dd><code id="game-code"></code></dd></div>
+            <div><dt data-text="gameTitle">Game title</dt><dd><code id="game-title"></code></dd></div>
+          </dl>
+          <div class="hashes" id="hashes" hidden>
+            <section id="input-hashes" aria-labelledby="input-label">
+              <h3 id="input-label" data-text="input">Input</h3>
+              <dl><dt>CRC32</dt><dd><code id="in-crc"></code></dd><dt>SHA-1</dt><dd><code id="in-sha"></code></dd></dl>
+            </section>
+            <section id="output-hashes" aria-labelledby="output-label" hidden>
+              <h3 id="output-label" data-text="output">Output</h3>
+              <dl><dt>CRC32</dt><dd><code id="out-crc"></code></dd><dt>SHA-1</dt><dd><code id="out-sha"></code></dd></dl>
+            </section>
+          </div>
+          <div class="actions" id="actions" hidden>
+            <button type="button" class="primary" id="transform"></button>
+            <a class="download" id="download" hidden data-text="download">Download again</a>
+          </div>
+        </div>
+        <div id="announcer" class="sr-only" role="status"></div>
+        <noscript>This patcher requires JavaScript. / Este patcher precisa de JavaScript.</noscript>
+      </section>
+    </main>
+
+    <footer>
+      <p data-text="footer">Your file stays on this device. No ROM is provided.</p>
+      <a href="https://github.com/piecarlos/Partners" data-text="source">Source on GitHub</a>
+    </footer>
+  </div>
+</body>
+</html>
