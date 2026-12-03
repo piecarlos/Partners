@@ -110,4 +110,6 @@ footer a:hover { color: var(--lime); }
 .translation-controls button { min-height: 2.5rem; padding: .35rem .65rem; border: 1px solid #535e77; border-radius: .5rem; background: #262d3d; color: var(--ink); }
 .translation-controls button:hover { background: #353f54; }
 .translation-controls button:disabled { opacity: .55; cursor: progress; }
+.translation-source { color: var(--ice); font-size: .88rem; text-underline-offset: .18em; }
+.translation-source:hover { color: var(--lime); }
 #translation-name { min-width: 0; overflow-wrap: anywhere; font-size: .88rem; }

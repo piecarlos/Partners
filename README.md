@@ -22,7 +22,7 @@ The patcher runs in memory on your device. **No ROM is uploaded or provided.**
 2. Under **Optional PT-BR translation**, select **Choose PT-BR patch (.xdelta)** and pick your copy of the **SBraz Gamer 1.0.1.c (EUR)** .xdelta file.
 3. Select **Apply PT-BR + Auto-Clean**. The result ends in _ptbr_autoclean.nds. Set the Nintendo DS language to **Spanish** to play in Portuguese.
 
-The site uses your local copy of the translation patch. It checks the European base and verifies the translated output before applying Auto-Clean. On a ROM with both patches, **Revert patch** removes Auto-Clean and preserves PT-BR.
+The translation was released by SBraz Gamer. [Original forum post](https://www.romhacking.net.br/index.php?topic=1797). The site uses your local copy of the translation patch. It checks the European base and verifies the translated output before applying Auto-Clean. On a ROM with both patches, **Revert patch** removes Auto-Clean and preserves PT-BR.
 ## Compatibility
 
 Verified with the clean European release (game code `ARMP`) and the SBraz Gamer PT-BR translation 1.0.1.c. Other variants can work if both byte signatures match exactly and uniquely. A different game code is shown as a warning. Missing, duplicate, mixed, or displaced signatures block editing.
